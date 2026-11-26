@@ -44,14 +44,16 @@ def effects_by_sex(drug_name):
 
 if drug:
     data = top_side_effects(drug.strip().lower())
-    sexes_data = effects_by_sex(drug.strip().lower())
 
     if data is None:
         st.error(f"No reports found for '{drug}'. Check the spelling or try the generic name.")
+
     else:
         st.subheader(f"Top 10 reported side effects: {drug}")
         st.bar_chart(data, x="term", y="count")
 
-    if sexes_data is not None:
-        st.subheader(f"Side effect reports by sex: {drug}")
-        st.bar_chart(sexes_data, x="sex", y="count")
+        sexes_data = effects_by_sex(drug.strip().lower(), data)
+        
+        if sexes_data is not None:
+            st.subheader(f"Side effect reports by sex: {drug}")
+            st.bar_chart(sexes_data, x="symptom", y="count", color="sex")
