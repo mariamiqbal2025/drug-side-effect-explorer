@@ -1,0 +1,50 @@
+# symptoms list in daily language
+symptoms = [
+    "Nausea",
+    "Vomiting",
+    "Headache",
+    "Dizziness",
+    "Fatigue",
+    "Fever",
+    "Chills",
+    "Diarrhea",
+    "Constipation",
+    "Abdominal pain",
+    "Bloating",
+    "Loss of appetite",
+    "Dry mouth",
+    "Rash",
+    "Itching",
+    "Hives",
+    "Muscle pain",
+    "Joint pain",
+    "Back pain",
+    "Chest pain",
+    "Shortness of breath",
+    "Cough",
+    "Rapid heartbeat",
+    "Drowsiness",
+    "Insomnia",
+    "Anxiety",
+    "Depression",
+    "Weakness",
+    "Excessive sweating",
+    "Other / Not listed"
+]
+
+# symptoms list mapped to FDA terms
+symptom_mapping = {
+    "Fever": "Pyrexia",
+    "Itching": "Pruritus",
+    "Muscle pain": "Myalgia",
+    "Joint pain": "Arthralgia",
+    "Diarrhea": "Diarrhoea",
+    "Hives": "Urticaria",
+    "Shortness of breath": "Dyspnoea",
+    "Rapid heartbeat": "Tachycardia",
+    "Drowsiness": "Somnolence",
+    "Weakness": "Asthenia",
+    "Bloating": "Abdominal distension",
+    "Loss of appetite": "Decreased appetite",
+    "Excessive sweating": "Hyperhidrosis"
+}
