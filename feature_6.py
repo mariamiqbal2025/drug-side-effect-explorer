@@ -4,36 +4,6 @@ import streamlit as st
 from datetime import date as dt
 from symptoms import symptoms, symptom_mapping
 
-# st.title("Drug Side-Effect Explorer")
-# st.caption("Reports show that a side effect was noticed, not that the drug caused it.")
-
-# drug = st.text_input("Type a drug's generic name", "ibuprofen")
-
-
-# @st.cache_data(ttl=86400)  # remember answers for 24 hours
-# def top_side_effects(drug_name):
-#     url = "https://api.fda.gov/drug/event.json"
-#     params = {
-#         "search": f'patient.drug.openfda.generic_name:"{drug_name}"',
-#         "count": "patient.reaction.reactionmeddrapt.exact",
-#         "limit": 10,
-#     }
-#     response = requests.get(url, params=params)
-#     if response.status_code != 200:
-#         return None  # openFDA found nothing (or had a problem)
-#     return pd.DataFrame(response.json()["results"])  # columns: term, count
-
-
-# if drug:
-#     data = top_side_effects(drug.strip().lower())
-#     if data is None:
-#         st.error(f"No reports found for '{drug}'. Check the spelling or try the generic name.")
-#     else:
-#         st.subheader(f"Top 10 reported side effects: {drug}")
-#         st.bar_chart(data, x="term", y="count")
-
-
-
 # accesing fda data
 def fda_check(med, symptom):
     term = symptom_mapping.get(symptom, symptom)
@@ -79,7 +49,6 @@ def fda_check(med, symptom):
             return "Unavailable"
 
 
-
 # display FDA report
 def display_fda(report):
     st.subheader("Has your side effect been reported to the FDA?")
@@ -105,7 +74,6 @@ def display_fda(report):
     else:
         st.info(report)
         
-
     
 # side-effect log interface
 st.title("My Side-Effect Log")
@@ -128,7 +96,6 @@ with col2:
     time = st.time_input(" ")
 severity = st.slider("How severe was it", 0, 10)
 logged = st.button("Add to log") 
-
 
 
 # logging response
@@ -155,7 +122,6 @@ if logged:
         st.success("Side-effect sucessfully logged!")
         display_fda(report)
 # st.write(st.session_state["entries"])
-
 
 
 # side-effect history
