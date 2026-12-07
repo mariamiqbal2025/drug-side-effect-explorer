@@ -26,7 +26,7 @@ def fda_check(med, symptom):
         except requests.exceptions.RequestException:
             return None
 
-        if response_m.status_code == 200 and response_m.status_code == 200: #successful
+        if response_m.status_code == 200 and response_t.status_code == 200: #successful
             data_m = response_m.json()
             count_m = data_m["meta"]["results"]["total"] #total matching cases
             data_t = response_t.json()
