@@ -1,31 +1,42 @@
-import requests
-import pandas as pd
 import streamlit as st
 
-st.title("Drug Side-Effect Explorer")
-st.caption("Reports show that a side effect was noticed, not that the drug caused it.")
+import feature_2
+import feature_3
+import feature_4
+import feature_5
+import feature_6
 
-drug = st.text_input("Type a drug's generic name", "ibuprofen")
+st.set_page_config(page_title="Drug Side-Effect Explorer", page_icon="💊", layout="wide")
 
+st.title("💊 Drug Side-Effect Explorer")
+st.warning(
+    "**Disclaimer:** This website is a school project, not medical advice. "
+    "The numbers come from reports sent to the FDA (openFDA). A report shows that "
+    "someone noticed a side effect, not that the medicine caused it. "
+    "Always talk to a doctor or pharmacist about your medicines."
+)
 
-@st.cache_data(ttl=86400)  # remember answers for 24 hours
-def top_side_effects(drug_name):
-    url = "https://api.fda.gov/drug/event.json"
-    params = {
-        "search": f'patient.drug.openfda.generic_name:"{drug_name}"',
-        "count": "patient.reaction.reactionmeddrapt.exact",
-        "limit": 10,
-    }
-    response = requests.get(url, params=params)
-    if response.status_code != 200:
-        return None  # openFDA found nothing (or had a problem)
-    return pd.DataFrame(response.json()["results"])  # columns: term, count
+drug = st.text_input("Type a medicine's generic name (for example: ibuprofen)", "ibuprofen")
+drug = drug.strip().lower()
 
+tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "Top side effects",
+    "Reports over time",
+    "Who reports it",
+    "Compare two medicines",
+    "My side-effect log",
+])
 
-if drug:
-    data = top_side_effects(drug.strip().lower())
-    if data is None:
-        st.error(f"No reports found for '{drug}'. Check the spelling or try the generic name.")
-    else:
-        st.subheader(f"Top 10 reported side effects: {drug}")
-        st.bar_chart(data, x="term", y="count")
+with tab2:
+    if drug:
+        feature_2.show(drug)
+with tab3:
+    if drug:
+        feature_3.show(drug)
+with tab4:
+    if drug:
+        feature_4.show(drug)
+with tab5:
+    feature_5.show()
+with tab6:
+    feature_6.show()

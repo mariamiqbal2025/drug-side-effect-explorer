@@ -76,82 +76,85 @@ def display_fda(report):
         
     
 # side-effect log interface
-st.title("My Side-Effect Log")
-st.caption("Write down side effects you've experienced while taking the medication.")
 
-name = st.text_input("Medication name",
-                     placeholder="Type a drug's generic name")
-fda_label = st.selectbox("What did you experience", symptoms)
-if fda_label == "Other / Not listed":
-    experience = st.text_input("Briefly describe your symptoms")
-    st.caption("FDA lookup is not available for custom symptoms.")
-else:
-    experience = fda_label
+def show():
 
-col1, col2 = st.columns(2)
-with col1:
-    date = st.date_input("When did it start",
-                         max_value=dt.today()) 
-with col2:
-    time = st.time_input(" ")
-severity = st.slider("How severe was it", 0, 10)
-logged = st.button("Add to log") 
+st.header("My Side-Effect Log")
+    st.caption("Write down side effects you've experienced while taking the medication.")
 
-
-# logging response
-if "entries" not in st.session_state:
-    st.session_state["entries"] = []
-
-if logged:
-    if not name.strip():
-        st.error("Medication name cannot not be empty.")
-    elif not experience.strip():
-        st.error("Symptoms cannot not be empty.")
-        
+    name = st.text_input("Medication name",
+                        placeholder="Type a drug's generic name")
+    fda_label = st.selectbox("What did you experience", symptoms)
+    if fda_label == "Other / Not listed":
+        experience = st.text_input("Briefly describe your symptoms")
+        st.caption("FDA lookup is not available for custom symptoms.")
     else:
-        report = fda_check(name, fda_label)
-        entry = {
-            "Medication": name,
-            "Side Effect": experience,
-            "Date Started": date,
-            "Time": time,
-            "Severity": severity,
-            "FDA Match": report
-        }
-        st.session_state["entries"].append(entry)
-        st.success("Side-effect sucessfully logged!")
-        display_fda(report)
-# st.write(st.session_state["entries"])
+        experience = fda_label
+
+    col1, col2 = st.columns(2)
+    with col1:
+        date = st.date_input("When did it start",
+                            max_value=dt.today()) 
+    with col2:
+        time = st.time_input(" ")
+    severity = st.slider("How severe was it", 0, 10)
+    logged = st.button("Add to log") 
 
 
-# side-effect history
-with st.expander("My Side-Effect History", 
-                 expanded=False,
-                 key="history", #gives expander a consistent identity
-                 on_change="rerun" #track open/close state
-                ):
-    if st.session_state["entries"]:
-        for i, e in enumerate(st.session_state["entries"]):
-            col1, col2 = st.columns([6,1])
-            with col1:
-                entry_h = pd.DataFrame([e])
-                st.dataframe(entry_h, hide_index=True)
-            with col2: 
-                # delete log
-                deleted = st.button("Delete", key=f"delete_{i}")
-                if deleted:
-                    st.session_state["entries"].pop(i)
-                    st.rerun()
+    # logging response
+    if "entries" not in st.session_state:
+        st.session_state["entries"] = []
 
-        # download csv
-        csv = pd.DataFrame(st.session_state["entries"]).to_csv(index=False)
-        st.download_button(
-            label="Download your side-effect record",
-            data=csv,
-            file_name="My_side_effects.csv",
-            mime="text/csv"
-        )
+    if logged:
+        if not name.strip():
+            st.error("Medication name cannot not be empty.")
+        elif not experience.strip():
+            st.error("Symptoms cannot not be empty.")
+            
+        else:
+            report = fda_check(name, fda_label)
+            entry = {
+                "Medication": name,
+                "Side Effect": experience,
+                "Date Started": date,
+                "Time": time,
+                "Severity": severity,
+                "FDA Match": report
+            }
+            st.session_state["entries"].append(entry)
+            st.success("Side-effect sucessfully logged!")
+            display_fda(report)
+    # st.write(st.session_state["entries"])
 
-    else:
-        st.caption("No side-effect stored yet.")
+
+    # side-effect history
+    with st.expander("My Side-Effect History", 
+                    expanded=False,
+                    key="history", #gives expander a consistent identity
+                    on_change="rerun" #track open/close state
+                    ):
+        if st.session_state["entries"]:
+            for i, e in enumerate(st.session_state["entries"]):
+                col1, col2 = st.columns([6,1])
+                with col1:
+                    entry_h = pd.DataFrame([e])
+                    st.dataframe(entry_h, hide_index=True)
+                with col2: 
+                    # delete log
+                    deleted = st.button("Delete", key=f"delete_{i}")
+                    if deleted:
+                        st.session_state["entries"].pop(i)
+                        st.rerun()
+
+            # download csv
+            csv = pd.DataFrame(st.session_state["entries"]).to_csv(index=False)
+            st.download_button(
+                label="Download your side-effect record",
+                data=csv,
+                file_name="My_side_effects.csv",
+                mime="text/csv"
+            )
+
+        else:
+            st.caption("No side-effect stored yet.")
 
