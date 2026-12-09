@@ -148,7 +148,7 @@ def display_fda(report):
 
 
 # ------------------------------------------------------------------ Home page
-st.title("💊 Drug Side-Effect Explorer")
+st.title("Drug Side-Effect Explorer")
 st.caption(
     "Reports show that a side effect was noticed, not that the drug caused it. "
     "Data comes from FDA adverse event reports via openFDA. This site is for "
