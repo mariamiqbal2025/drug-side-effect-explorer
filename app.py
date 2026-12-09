@@ -11,7 +11,7 @@ API_URL = "https://api.fda.gov/drug/event.json"
 NUM_TO_SEX = {0: "Unknown", 1: "Male", 2: "Female"}
 
 
-#API helpers
+# ---------------------------------------------------------------- API helpers
 @st.cache_data(ttl=86400)  # remember answers for 24 hours
 def top_side_effects(drug_name, limit=10):
     """Feature 2 + 5: most reported side effects. Returns DataFrame(term, count) or None."""
@@ -31,21 +31,27 @@ def top_side_effects(drug_name, limit=10):
 
 @st.cache_data(ttl=86400)
 def effects_by_sex(drug_name):
-    """Feature 4: report counts by patient sex. Returns DataFrame(sex, count) or None."""
-    params = {
-        "search": f'patient.drug.openfda.generic_name:"{drug_name}"',
-        "count": "patient.patientsex",
-        "limit": 3,
-    }
-    try:
-        response = requests.get(API_URL, params=params, timeout=15)
-    except requests.exceptions.RequestException:
-        return None
-    if response.status_code != 200:
-        return None
-    df = pd.DataFrame(response.json()["results"])
-    df["sex"] = df["term"].map(NUM_TO_SEX).fillna("Unknown")
-    return df[["sex", "count"]]
+    """Feature 4: side-effect counts split by patient sex.
+    Returns DataFrame(symptom, sex, count) or None."""
+    rows = []
+    for number, sex in NUM_TO_SEX.items():
+        params = {
+            "search": (f'patient.drug.openfda.generic_name:"{drug_name}" AND '
+                       f'patient.patientsex:{number}'),
+            "count": "patient.reaction.reactionmeddrapt.exact",
+            "limit": 100,
+        }
+        try:
+            response = requests.get(API_URL, params=params, timeout=15)
+        except requests.exceptions.RequestException:
+            continue
+        if response.status_code != 200:
+            continue  # openFDA found nothing for this group
+        for result in response.json()["results"]:
+            rows.append({"symptom": result["term"], "sex": sex, "count": result["count"]})
+    if rows:
+        return pd.DataFrame(rows)
+    return None
 
 
 @st.cache_data(ttl=3600)
@@ -141,8 +147,8 @@ def display_fda(report):
         st.info(report)
 
 
-# Home page
-st.title("Drug Side-Effect Explorer")
+# ------------------------------------------------------------------ Home page
+st.title("💊 Drug Side-Effect Explorer")
 st.caption(
     "Reports show that a side effect was noticed, not that the drug caused it. "
     "Data comes from FDA adverse event reports via openFDA. This site is for "
@@ -163,7 +169,7 @@ tab_top, tab_time, tab_compare, tab_log = st.tabs(
     ["Top side effects", "Reports over time", "Compare two drugs", "My side-effect log"]
 )
 
-# Feature 2 + 4: top effects
+# ------------------------------------------------- Feature 2 + 4: top effects
 with tab_top:
     if not drug_clean:
         st.info("Type a medicine's generic name above to get started.")
@@ -177,10 +183,14 @@ with tab_top:
 
             sex_data = effects_by_sex(drug_clean)
             if sex_data is not None:
-                st.subheader(f"Reports by patient sex: {drug}")
-                st.bar_chart(sex_data, x="sex", y="count")
+                # keep the 10 symptoms with the most reports from men and women combined
+                top_m_f = sex_data[sex_data["sex"].isin(["Male", "Female"])]
+                top_symptoms = top_m_f.groupby("symptom")["count"].sum().nlargest(10).index
+                sex_data = sex_data[sex_data["symptom"].isin(top_symptoms)]
+                st.subheader(f"Side effect reports by sex: {drug}")
+                st.bar_chart(sex_data, x="symptom", y="count", color="sex")
 
-# Feature 3: over time
+# ------------------------------------------------------- Feature 3: over time
 with tab_time:
     st.subheader("FDA reports over time")
     st.caption("Monthly FDA adverse event reports. Leave the box below empty to see all medications.")
@@ -207,7 +217,7 @@ with tab_time:
         st.caption("Scroll to zoom, drag to pan, double click to reset the view.")
         st.altair_chart(chart, use_container_width=True)
 
-# Feature 5: compare
+# ------------------------------------------------------ Feature 5: compare
 with tab_compare:
     st.subheader("Compare two drugs' side effects")
     st.caption(
@@ -246,7 +256,7 @@ with tab_compare:
                     st.subheader("Common side effect comparison (%)")
                     st.bar_chart(comparison_df)
 
-#  Feature 6: my log
+# ------------------------------------------------------- Feature 6: my log
 with tab_log:
     st.subheader("My side-effect log")
     st.caption(
@@ -309,3 +319,5 @@ with tab_log:
             )
         else:
             st.caption("No side effects stored yet.")
+
+  
